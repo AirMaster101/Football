@@ -1,0 +1,8 @@
+__pycache__/
+videos/
+uploads/
+venv/
+yolo*.pt
+*.log
+cache/
+output/

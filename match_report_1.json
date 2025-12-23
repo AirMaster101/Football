@@ -1,0 +1,173 @@
+{
+  "match_id": 1,
+  "video_path": ".\\videos\\testvideo1.mp4",
+  "date": "2025-12-12T12:28:32.921457",
+  "player_statistics": [
+    {
+      "track_id": 0.0,
+      "team_id": 0.0,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 1.0,
+      "team_id": 0.0,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 2.0,
+      "team_id": 0.0,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 3.0,
+      "team_id": 0.0,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 4.0,
+      "team_id": 0.0,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 5.0,
+      "team_id": NaN,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 6.0,
+      "team_id": 0.0,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 7.0,
+      "team_id": NaN,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 8.0,
+      "team_id": 1.0,
+      "jersey_number": 2.0,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 9.0,
+      "team_id": NaN,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 10.0,
+      "team_id": NaN,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 11.0,
+      "team_id": 1.0,
+      "jersey_number": 5.0,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 12.0,
+      "team_id": 1.0,
+      "jersey_number": 1.0,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 13.0,
+      "team_id": NaN,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 14.0,
+      "team_id": NaN,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 15.0,
+      "team_id": 0.0,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 16.0,
+      "team_id": NaN,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 17.0,
+      "team_id": NaN,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 18.0,
+      "team_id": 0.0,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 19.0,
+      "team_id": NaN,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 20.0,
+      "team_id": NaN,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 21.0,
+      "team_id": 0.0,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 22.0,
+      "team_id": NaN,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 23.0,
+      "team_id": 1.0,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 24.0,
+      "team_id": NaN,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    },
+    {
+      "track_id": 25.0,
+      "team_id": NaN,
+      "jersey_number": NaN,
+      "total_distance": 0.0
+    }
+  ],
+  "events": {
+    "passes": [],
+    "shots": []
+  },
+  "summary": {
+    "total_players": 26,
+    "total_passes": 0,
+    "total_shots": 0,
+    "total_distance_covered": 0
+  }
+}

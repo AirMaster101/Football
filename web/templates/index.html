@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Video Review</title>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .video-container {
+            background-color: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .video-frame {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .controls {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .stats-panel {
+            background-color: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-bar {
+            height: 6px;
+            border-radius: 3px;
+        }
+
+        .btn-control {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+        }
+
+        .timeline {
+            height: 60px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            position: relative;
+            margin: 15px 0;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 2px;
+            height: 40px;
+            background-color: #dc3545;
+            left: 0;
+        }
+
+        .player-card {
+            border-left: 4px solid #007bff;
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: #f8f9fa;
+        }
+
+        .event-item {
+            padding: 8px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            background-color: #e9ecef;
+        }
+
+        .event-pass {
+            border-left: 4px solid #28a745;
+        }
+
+        .event-shot {
+            border-left: 4px solid #dc3545;
+        }
+
+        .event-goal {
+            border-left: 4px solid #ffc107;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid py-4">
+        <!-- Debug Info -->
+        <div class="row mb-2">
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <small>
+                        Debug: <a href="/test" target="_blank">Test Interface</a> |
+                        Current Match ID: <span id="debugMatchId">None</span>
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <!-- File Upload Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-upload"></i> Upload Video for Analysis</h4>
+                    </div>
+                    <div class="card-body">
+                        <form id="uploadForm" enctype="multipart/form-data">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="videoFile" class="form-label">Select Video File</label>
+                                        <input type="file" class="form-control" id="videoFile" accept="video/*"
+                                            required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="matchName" class="form-label">Match Name (Optional)</label>
+                                        <input type="text" class="form-control" id="matchName"
+                                            placeholder="Enter match name">
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> Upload and Process Video
+                            </button>
+                        </form>
+                        <div id="uploadProgress" class="mt-3" style="display: none;">
+                            <div class="progress">
+                                <div class="progress-bar" role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <div class="text-center mt-2">Processing video... This may take several minutes.</div>
+                        </div>
+                        <div id="uploadResult" class="mt-3"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Existing Matches Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-database"></i> Existing Matches</h4>
+                    </div>
+                    <div class="card-body">
+                        <div id="matchesList">
+                            <div class="text-center">
+                                <div class="spinner-border" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" id="videoReviewSection" style="display: none;">
+            <div class="col-lg-8">
+                <!-- Video Player -->
+                <div class="video-container">
+                    <img id="videoFrame" class="video-frame" src="" alt="Video Frame">
+                </div>
+
+                <!-- Video Controls -->
+                <div class="controls">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-center mb-3">
+                                <button id="playBtn" class="btn btn-primary btn-control">
+                                    <i class="fas fa-play me-1"></i> Play
+                                </button>
+                                <button id="pauseBtn" class="btn btn-danger btn-control" style="display: none;">
+                                    <i class="fas fa-stop me-1"></i> Stop
+                                </button>
+                                <button id="prevBtn" class="btn btn-outline-secondary btn-control ms-2">
+                                    <i class="fas fa-step-backward"></i>
+                                </button>
+                                <button id="nextBtn" class="btn btn-outline-secondary btn-control">
+                                    <i class="fas fa-step-forward"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <span class="me-2">Speed:</span>
+                                <select id="speedSelect" class="form-select form-select-sm" style="width: 100px;">
+                                    <option value="0.5">0.5x</option>
+                                    <option value="1" selected>1x</option>
+                                    <option value="1.5">1.5x</option>
+                                    <option value="2">2x</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="timeline">
+                        <div id="timelineMarker" class="timeline-marker"></div>
+                    </div>
+
+                    <!-- Frame Info -->
+                    <div class="d-flex justify-content-between mt-2">
+                        <span>Frame: <span id="currentFrame">0</span> / <span id="totalFrames">0</span></span>
+                        <span>Time: <span id="currentTime">00:00</span> / <span id="totalTime">00:00</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- Match Statistics -->
+                <div class="stats-panel">
+                    <h4 class="mb-3">Match Statistics</h4>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="card text-center mb-3">
+                                <div class="card-body">
+                                    <h6 class="card-title">Total Players</h6>
+                                    <p class="card-text" id="totalPlayers">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="card text-center mb-3">
+                                <div class="card-body">
+                                    <h6 class="card-title">Total Passes</h6>
+                                    <p class="card-text" id="totalPasses">0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="card text-center mb-3">
+                                <div class="card-body">
+                                    <h6 class="card-title">Total Shots</h6>
+                                    <p class="card-text" id="totalShots">0</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="card text-center mb-3">
+                                <div class="card-body">
+                                    <h6 class="card-title">Total Distance</h6>
+                                    <p class="card-text" id="totalDistance">0 m</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h5 class="mb-3">Top Players</h5>
+                    <div id="topPlayers">
+                        <!-- Player cards will be inserted here -->
+                    </div>
+
+                    <hr>
+
+                    <h5 class="mb-3">Recent Events</h5>
+                    <div id="recentEvents">
+                        <!-- Event items will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        $(document).ready(function () {
+            let currentFrame = 0;
+            let totalFrames = 0;
+            let isPlaying = false;
+            let playbackSpeed = 1.0;
+            let currentMatchId = null;
+            let videoFps = 30.0;
+            let playbackTimeout = null;
+
+            // Initialize
+            updateFrame(0);
+            loadMatches(); // Load existing matches on page load
+
+            // File upload form
+            $('#uploadForm').on('submit', function (e) {
+                e.preventDefault();
+                uploadVideo();
+            });
+
+            // Control buttons
+            $('#playBtn').click(function () {
+                playVideo();
+            });
+
+            $('#pauseBtn').click(function () {
+                pauseVideo(); // Just pause, don't reset to frame 0
+            });
+
+            $('#prevBtn').click(function () {
+                seekFrame(Math.max(0, currentFrame - 30));
+            });
+
+            $('#nextBtn').click(function () {
+                seekFrame(Math.min(totalFrames - 1, currentFrame + 30));
+            });
+
+            $('#speedSelect').change(function () {
+                playbackSpeed = parseFloat($(this).val());
+                updatePlaybackSpeed();
+            });
+
+            // Handle match delete button clicks
+            $(document).on('click', '.btn-delete-match', function () {
+                const matchId = $(this).data('id');
+                if (confirm('Are you sure you want to delete this match and all its data? This cannot be undone.')) {
+                    $.post('/delete_match/' + matchId, function (response) {
+                        if (response.status === 'success') {
+                            if (currentMatchId === matchId) {
+                                $('#videoReviewSection').hide();
+                                currentMatchId = null;
+                            }
+                            loadMatches(); // Refresh list
+                        } else {
+                            alert('Error deleting match: ' + response.message);
+                        }
+                    });
+                }
+            });
+
+            // Handle match review button clicks (using delegation for dynamic content)
+            $(document).on('click', '.btn-load-match', function () {
+                const matchId = $(this).data('id');
+                loadMatch(matchId);
+            });
+
+            // Timeline click
+            $('.timeline').click(function (e) {
+                const rect = this.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const percentage = x / rect.width;
+                const frame = Math.floor(percentage * totalFrames);
+                seekFrame(frame);
+            });
+
+            let playbackInterval = null;
+
+            function playVideo() {
+                if (isPlaying) return;
+
+                if (currentMatchId === null) {
+                    alert('Please select a match to review first!');
+                    return;
+                }
+
+                if (totalFrames === 0) {
+                    alert('This match has no processed frames to play.');
+                    console.warn('Cannot play: totalFrames is 0');
+                    return;
+                }
+
+                isPlaying = true;
+                updatePlayButton();
+                console.log(`Starting playback from frame ${currentFrame} for match ${currentMatchId}...`);
+                runPlaybackLoop(true); // pass true to indicate we just started
+            }
+
+            function pauseVideo() {
+                isPlaying = false;
+                updatePlayButton();
+                stopPlayback();
+                console.log('Paused video at frame ' + currentFrame);
+            }
+
+            function stopVideo() {
+                pauseVideo();
+                currentFrame = 0;
+                updateFrame(currentFrame);
+                console.log('Stopped and reset video');
+            }
+
+            function runPlaybackLoop(isFirstFrame = false) {
+                if (!isPlaying) return;
+
+                if (currentFrame < totalFrames - 1) {
+                    const fps = videoFps > 0 ? videoFps : 30;
+                    const idealDelay = 1000 / (fps * playbackSpeed);
+                    const startTime = Date.now();
+
+                    // Only increment frame if it's NOT the first frame of playback
+                    // (This ensures we play the frame the user seeked to)
+                    if (!isFirstFrame) {
+                        currentFrame++;
+                    }
+
+                    // Update UI counters immediately
+                    $('#currentFrame').text(currentFrame);
+                    const progress = totalFrames > 0 ? (currentFrame / totalFrames) * 100 : 0;
+                    $('#timelineMarker').css('left', `${progress}%`);
+                    const currentTimeDisplay = formatTime(currentFrame / fps);
+                    $('#currentTime').text(currentTimeDisplay);
+
+                    // Load frame and schedule next one
+                    loadFrame(currentMatchId, currentFrame, function () {
+                        if (!isPlaying) return;
+
+                        const elapsed = Date.now() - startTime;
+                        const remainingDelay = Math.max(5, idealDelay - elapsed);
+
+                        playbackTimeout = setTimeout(() => runPlaybackLoop(false), remainingDelay);
+                    });
+                } else {
+                    pauseVideo(); // Reached the end
+                }
+            }
+
+            function stopPlayback() {
+                if (playbackTimeout) {
+                    clearTimeout(playbackTimeout);
+                    playbackTimeout = null;
+                }
+            }
+
+            function seekFrame(frame) {
+                currentFrame = frame;
+                updateFrame(currentFrame);
+                console.log(`Seeked to frame ${frame}`);
+            }
+
+            function updatePlayButton() {
+                if (isPlaying) {
+                    $('#playBtn').hide();
+                    $('#pauseBtn').show();
+                } else {
+                    $('#playBtn').show();
+                    $('#pauseBtn').hide();
+                }
+            }
+
+            function updatePlaybackSpeed() {
+                console.log(`Playback speed: ${playbackSpeed}x`);
+                if (isPlaying) {
+                    startPlayback(); // Restart interval with new speed
+                }
+            }
+
+            function updateFrame(frame) {
+                currentFrame = frame;
+
+                // Update frame display
+                $('#currentFrame').text(currentFrame);
+
+                // Avoid division by zero
+                const progress = totalFrames > 0 ? (currentFrame / totalFrames) * 100 : 0;
+                $('#timelineMarker').css('left', `${progress}%`);
+
+                // Update time display
+                const fps = videoFps > 0 ? videoFps : 30;
+                const currentTime = formatTime(currentFrame / fps);
+                const totalTime = formatTime(totalFrames / fps);
+                $('#currentTime').text(currentTime);
+                $('#totalTime').text(totalTime);
+
+                // Load frame image
+                if (currentMatchId !== null) {
+                    console.log(`Loading frame ${currentFrame} for match ${currentMatchId}`);
+                    loadFrame(currentMatchId, currentFrame, null); // No callback needed for simple updateFrame
+                }
+            }
+
+            function loadFrame(matchId, frameNumber, callback) {
+                if (matchId === null) return;
+
+                $.get(`/get_frame/${frameNumber}?match_id=${matchId}`, function (data) {
+                    if (data.status === 'success') {
+                        $('#videoFrame').attr('src', `data:image/jpeg;base64,${data.frame}`);
+                        if (callback) callback();
+                    } else {
+                        console.error('Error loading frame:', data.message);
+                        if (callback) callback();
+                    }
+                }).fail(function (xhr, status, error) {
+                    console.error('Ajax error loading frame:', status, error);
+                    if (callback) callback();
+                });
+            }
+
+            function formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+
+            function updateStatistics(stats) {
+                $('#totalPlayers').text(stats.total_players || 0);
+                $('#totalPasses').text(stats.total_passes || 0);
+                $('#totalShots').text(stats.total_shots || 0);
+                $('#totalDistance').text(`${(stats.total_distance_covered || 0).toFixed(1)} m`);
+
+                // Update top players
+                const topPlayers = stats.player_statistics.slice(0, 3);
+                $('#topPlayers').empty();
+                topPlayers.forEach(player => {
+                    const playerCard = `
+                        <div class="player-card">
+                            <div class="d-flex justify-content-between">
+                                <span>Player #${player.jersey_number || 'N/A'}</span>
+                                <span>${player.total_distance.toFixed(1)} m</span>
+                            </div>
+                        </div>
+                    `;
+                    $('#topPlayers').append(playerCard);
+                });
+
+                // Update recent events
+                const recentEvents = stats.events.passes.slice(-5).concat(stats.events.shots.slice(-5));
+                $('#recentEvents').empty();
+                recentEvents.forEach(event => {
+                    const eventClass = event.event_type === 'PASS' ? 'event-pass' :
+                        event.event_type === 'SHOT' ? 'event-shot' : 'event-goal';
+                    const eventItem = `
+                        <div class="event-item ${eventClass}">
+                            <div class="d-flex justify-content-between">
+                                <span>${event.event_type}</span>
+                                <span>Frame ${event.frame_number}</span>
+                            </div>
+                        </div>
+                    `;
+                    $('#recentEvents').append(eventItem);
+                });
+            }
+
+            // Load match
+            function loadMatch(matchId) {
+                console.log('Loading match:', matchId);
+
+                // Show loading indicator
+                $('#matchesList').html('<div class="text-center"><div class="spinner-border" role="status"><span class="visually-hidden">Loading match...</span></div></div>');
+
+                $.post('/load_match/' + matchId, function (data) {
+                    console.log('Load match response:', data);
+                    $('#matchesList').html(''); // Clear loading indicator
+
+                    if (data.status === 'success') {
+                        currentMatchId = matchId;
+
+                        // Extract frames and FPS immediately from the load response
+                        if (data.total_frames) {
+                            totalFrames = data.total_frames;
+                            $('#totalFrames').text(totalFrames);
+                            console.log('Total frames set from load_match:', totalFrames);
+                        }
+                        if (data.fps) {
+                            videoFps = data.fps;
+                        }
+
+                        // Load detailed stats separately
+                        loadStatistics(matchId);
+
+                        // Initial frame load
+                        setTimeout(() => {
+                            updateFrame(0);
+                        }, 1000); // Wait a bit more for the backend to be ready
+
+                        // Scroll to video section
+                        $('html, body').animate({
+                            scrollTop: $('.video-container').offset().top
+                        }, 1000);
+
+                        // Update debug info
+                        $('#debugMatchId').text(matchId);
+
+                        // Show video review section
+                        $('#videoReviewSection').show();
+
+                        console.log('Match loaded successfully. Ready for playback.');
+                    } else {
+                        alert('Error loading match: ' + (data.message || 'Unknown error'));
+                    }
+                }).fail(function (xhr, status, error) {
+                    console.error('Load match failed:', status, error);
+                    $('#matchesList').html(''); // Clear loading indicator
+                    alert('Error loading match: ' + error);
+                });
+            }
+
+            function loadStatistics(matchId) {
+                console.log(`Fetching statistics for match ${matchId}...`);
+                $.get('/get_statistics?match_id=' + matchId, function (data) {
+                    if (data.status === 'success') {
+                        console.log('Statistics received:', data);
+
+                        // Only update if we get valid numbers
+                        if (data.total_frames && data.total_frames > 0) {
+                            totalFrames = data.total_frames;
+                            $('#totalFrames').text(totalFrames);
+                            console.log('Updated totalFrames:', totalFrames);
+                        } else {
+                            console.warn('Backend reported 0 frames. Using fallback if possible.');
+                            // If totalFrames is still 0, seek to 0 to see if it triggers an auto-update
+                        }
+
+                        if (data.fps && data.fps > 0) {
+                            videoFps = data.fps;
+                        }
+
+                        updateStatistics(data);
+                    } else {
+                        console.error('Error loading statistics:', data.message);
+                    }
+                }).fail(function (xhr, status, error) {
+                    console.error('Ajax error loading statistics:', status, error);
+                });
+            }
+
+            // Upload video function
+            function uploadVideo() {
+                const formData = new FormData();
+                formData.append('video', $('#videoFile')[0].files[0]);
+                formData.append('match_name', $('#matchName').val());
+
+                $('#uploadProgress').show();
+                $('#uploadResult').empty();
+
+                $.ajax({
+                    url: '/upload_video',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    xhr: function () {
+                        const xhr = new window.XMLHttpRequest();
+                        xhr.upload.addEventListener('progress', function (e) {
+                            if (e.lengthComputable) {
+                                const percent = Math.round((e.loaded / e.total) * 100);
+                                $('#uploadProgress .progress-bar').css('width', percent + '%');
+                            }
+                        });
+                        return xhr;
+                    },
+                    success: function (response) {
+                        $('#uploadProgress').hide();
+                        if (response.status === 'success') {
+                            $('#uploadResult').html('<div class="alert alert-success">Video uploaded and processed successfully!</div>');
+                            loadMatches(); // Refresh matches list
+                            // Auto-load the new match
+                            setTimeout(() => {
+                                loadMatch(response.match_id);
+                            }, 1000);
+                        } else {
+                            $('#uploadResult').html('<div class="alert alert-danger">Error: ' + response.message + '</div>');
+                        }
+                    },
+                    error: function () {
+                        $('#uploadProgress').hide();
+                        $('#uploadResult').html('<div class="alert alert-danger">Error uploading video. Please try again.</div>');
+                    }
+                });
+            }
+
+            // Load matches function
+            function loadMatches() {
+                $.get('/get_matches', function (response) {
+                    if (response.status === 'success') {
+                        displayMatches(response.matches);
+                    } else {
+                        $('#matchesList').html('<div class="alert alert-danger">Error loading matches: ' + response.message + '</div>');
+                    }
+                });
+            }
+
+            // Display matches function
+            function displayMatches(matches) {
+                if (matches.length === 0) {
+                    $('#matchesList').html('<p class="text-muted">No matches found. Upload a video to get started.</p>');
+                    return;
+                }
+
+                let html = '<div class="row">';
+                matches.forEach(function (match) {
+                    const isActive = match.id === currentMatchId ? 'active' : '';
+                    html += `
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card match-card ${isActive}" data-id="${match.id}">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="card-title mb-0">${match.name || 'Match ' + match.id}</h6>
+                                        <span class="badge bg-secondary">${match.id}</span>
+                                    </div>
+                                    <p class="card-text mb-3">
+                                        <small class="text-muted"><i class="far fa-calendar-alt me-1"></i>${match.date || 'Unknown date'}</small><br>
+                                        <div class="mt-2">
+                                            <span class="badge bg-primary me-1">${match.total_players || 0} Players</span>
+                                            <span class="badge bg-success me-1">${match.total_passes || 0} Passes</span>
+                                            <span class="badge bg-danger">${match.total_shots || 0} Shots</span>
+                                        </div>
+                                    </p>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-primary btn-load-match flex-grow-1" data-id="${match.id}">
+                                            <i class="fas fa-external-link-alt me-1"></i> Review
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger btn-delete-match" data-id="${match.id}" title="Delete Match">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+
+                $('#matchesList').html(html);
+            }
+
+            // Example: Load a match (replace with actual match ID)
+            // loadMatch(1);
+        });
+    </script>
+</body>
+
+</html>
